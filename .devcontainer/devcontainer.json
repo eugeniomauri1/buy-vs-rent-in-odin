@@ -1,0 +1,10 @@
+{
+  "name": "Odin Dev Environment",
+
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  "workspaceFolder": "/workspaces/buy-vs-rent-in-odin"
+
+}

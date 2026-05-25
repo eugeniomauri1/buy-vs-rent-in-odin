@@ -1,0 +1,12 @@
+{
+    "BATCH_SIZE": 60, // Number of consecutive months in each batch
+    "TOTAL_BATCHES": 10, // Total number of batches for each generated time series
+    "NUMBER_OF_SERIES": 10000, // Number of time series to generate for each batch
+    "DIVIDEND_YIELDS_DICT": {
+        "EUR": 0.025,
+        "USD": 0.015,
+        "GBP": 0.03,
+        "CHF": 0.02
+    } // Average dividend yields for different stock index per region
+
+}
