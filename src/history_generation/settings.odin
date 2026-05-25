@@ -1,3 +1,5 @@
+#+feature dynamic-literals
+
 package history_generation
 
 BATCH_SIZE :: 60
