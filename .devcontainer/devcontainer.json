@@ -5,6 +5,15 @@
     "dockerfile": "Dockerfile"
   },
 
-  "workspaceFolder": "/workspaces/buy-vs-rent-in-odin"
+  "workspaceFolder": "/workspaces/buy-vs-rent-in-odin",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "danielgavin.ols"
+      ]
+    }
+  
+  }
 
 }
