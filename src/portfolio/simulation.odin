@@ -3,6 +3,7 @@ package portfolio
 import "../history_generation"
 import "core:math"
 
+//Simulation of the net worth of a house buyer.
 simulateBuyer :: proc(
 	housePrice: f32,
 	downPayment: f32,
@@ -19,7 +20,7 @@ simulateBuyer :: proc(
 	numberOfSeries := historicalData.numberOfSeries
 	currency := historicalData.currency
 
-	portf: Portfolio
+	portf : Portfolio
 	portf.currency = currency
 	portf.totalMonths = totalMonths
 	portf.numberOfSeries = numberOfSeries
@@ -53,6 +54,7 @@ simulateBuyer :: proc(
 	for scenario in 0 ..< numberOfSeries {
 		for month in 0 ..< totalMonths {
 			if month == 0 {
+                //first month initialisation
 				portf.realEstate[scenario] = housePrice
 				portf.debt[scenario] = housePrice - downPayment
 				portf.mortgageDurationMonths[scenario] = mortgageDurationMonths
@@ -120,24 +122,90 @@ simulateBuyer :: proc(
 
 }
 
+//Simulation of the net worth of a tenant
 simulateRenter :: proc(
 	rent: f32,
 	salary: f32,
+    initialCash: f32,
 	salaryGrowth: f32,
 	equityAllocation: f32,
 	historicalData: ^history_generation.TimeSeries,
 ) -> Portfolio {
 
-	totalMonths := historicalData.totalMonths
+	totalMonths := historicalData.totalMonths + 1
 	numberOfSeries := historicalData.numberOfSeries
 	currency := historicalData.currency
 
-	portf: Portfolio
+	portf : Portfolio
 	portf.currency = currency
 	portf.totalMonths = totalMonths
 	portf.numberOfSeries = numberOfSeries
 
+	portf.mortgageInterest = 0.
+	portf.salaryGrowth = salaryGrowth
+	portf.equityAllocation = equityAllocation
+
+    totalSize := totalMonths * numberOfSeries
+    portf.equity = make([]f32, totalSize)
+    portf.bonds = make([]f32, totalSize)
+    portf.debt = make([]f32, totalSize)
+    portf.housingCosts = make([]f32, totalSize)
+    portf.mortgageDurationMonths = make([]int, totalSize)
+    portf.netWorth = make([]f32, totalSize)
+    portf.realEstate = make([]f32, totalSize)
+    portf.salary = make([]f32, totalSize)
+    portf.mortgagePayment = make([]f32, totalSize)
+
+    for scenario in 0 ..< numberOfSeries {
+		for month in 0 ..< totalMonths {
+			if month == 0 {
+                //first month initialisation
+				portf.realEstate[scenario] = 0.
+				portf.debt[scenario] = 0.
+				portf.mortgageDurationMonths[scenario] = 0
+				portf.salary[scenario] = salary
+				portf.housingCosts[scenario] = rent
+				portf.equity[scenario] = initialCash * equityAllocation
+				portf.bonds[scenario] = initialCash * (1-equityAllocation)
+				portf.netWorth[scenario] = initialCash
+                portf.mortgagePayment[scenario] = 0
+			}
+            else {
+                iold := scenario + (month-1) * numberOfSeries
+                inew := scenario + month * numberOfSeries
+                savings := (
+                    portf.salary[iold] + 
+                    - portf.housingCosts[iold]
+                )
+                newEquity := portf.equity[iold] * (1 + historicalData.equity[iold])
+                newBond := portf.bonds[iold] * (1 + historicalData.bonds[iold])
+                newInvestment := newEquity + newBond + savings 
+
+                portf.realEstate[inew] = 0.
+                portf.debt[inew] = 0.
+                portf.equity[inew] = newInvestment * equityAllocation
+                portf.bonds[inew] = newInvestment * (1-equityAllocation)
+                portf.netWorth[inew] = (
+                    portf.realEstate[inew] + 
+                    portf.equity[inew] +
+                    portf.bonds[inew] +
+                    - portf.debt[inew]  
+                )
+
+                portf.salary[inew] = portf.salary[iold] * (1 + salaryGrowth/12 )
+                portf.housingCosts[inew] = (
+                    portf.housingCosts[iold] *
+                    (1+historicalData.inflation[iold])
+                )
+                portf.mortgageDurationMonths[inew] = 0
+                portf.mortgagePayment[inew] = 0.
+                
+            }
+            if portf.netWorth[scenario + month * numberOfSeries] < 0. {
+                break
+            }
+        }
+    }
+
 	return portf
-
-
 }
