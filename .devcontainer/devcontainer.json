@@ -11,7 +11,10 @@
     "vscode": {
       "extensions": [
         "danielgavin.ols"
-      ]
+      ],
+      "settings": {
+        "ols.server.path": "/opt/ols/ols"
+      }
     }
   
   }

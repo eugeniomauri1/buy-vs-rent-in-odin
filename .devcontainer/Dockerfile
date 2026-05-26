@@ -16,6 +16,14 @@ RUN git clone https://github.com/odin-lang/Odin.git /opt/odin \
 
 ENV PATH="/opt/odin:${PATH}"
 
+RUN git clone https://github.com/DanielGavin/ols.git /opt/ols \
+ && cd /opt/ols \
+ && git checkout dev-2026-05 \
+ && ./build.sh 
+
+ENV OLS_BUILTIN_FOLDER="/opt/ols/builtin"
+
+
 WORKDIR /workspace
 
 CMD ["odin", "version"]
