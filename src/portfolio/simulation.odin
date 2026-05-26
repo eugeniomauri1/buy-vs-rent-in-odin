@@ -108,6 +108,9 @@ simulateBuyer :: proc(
                     portf.mortgagePayment[inew] = portf.mortgagePayment[iold]
                 }
             }
+            if portf.netWorth[scenario + month * numberOfSeries] < 0. {
+                break
+            }
 
 		}
 	}
