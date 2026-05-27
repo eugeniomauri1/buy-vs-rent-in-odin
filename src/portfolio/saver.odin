@@ -2,63 +2,57 @@
 package portfolio
 
 import "core:encoding/csv"
-import "core:os"
 import "core:fmt"
+import "core:os"
 
-savePortfolioSimulation :: proc (portf: ^Portfolio, field: string, filename: string)->bool {
+savePortfolioSimulation :: proc(portf: ^Portfolio, field: string, filename: string) -> bool {
 
-    fieldToWrite := map[string][]f32 {
-        "netWorth" = portf.netWorth,
-        "salary" = portf.salary
-    }
-    
-    file, err := os.create(filename)
+	fieldToWrite := map[string][]f32 {
+		"netWorth" = portf.netWorth,
+		"salary"   = portf.salary,
+	}
 
-    if err != nil {
-        fmt.println("Could not create file:", filename)
-        return false
-    }
+	file, err := os.create(filename)
 
-    defer os.close(file)
+	if err != nil {
+		fmt.println("Could not create file:", filename)
+		return false
+	}
 
-    writer: csv.Writer
-    csv.writer_init(&writer, os.to_stream(file))
+	defer os.close(file)
 
-    defer csv.writer_flush(&writer)
-    numberOfSeries := portf.numberOfSeries
-    totalMonths := portf.totalMonths
+	writer: csv.Writer
+	csv.writer_init(&writer, os.to_stream(file))
 
-    // Optional header
-    {
-        header := make([]string, numberOfSeries)
+	defer csv.writer_flush(&writer)
+	numberOfSeries := portf.numberOfSeries
+	totalMonths := portf.totalMonths
 
-        for scenario in 0..<numberOfSeries {
-            header[scenario] = fmt.aprintf(
-                "scenario_%d",
-                scenario,
-            )
-        }
+	// Optional header
+	{
+		header := make([]string, numberOfSeries)
 
-        csv.write(&writer, header)
-    }
+		for scenario in 0 ..< numberOfSeries {
+			header[scenario] = fmt.aprintf("scenario_%d", scenario)
+		}
 
-    // Data rows
-    for month in 0..<totalMonths {
+		csv.write(&writer, header)
+	}
 
-        row := make([]string, numberOfSeries)
+	// Data rows
+	for month in 0 ..< totalMonths {
 
-        for scenario in 0..<numberOfSeries {
+		row := make([]string, numberOfSeries)
 
-            idx := scenario + month * numberOfSeries
+		for scenario in 0 ..< numberOfSeries {
 
-            row[scenario] = fmt.aprintf(
-                "%f",
-                fieldToWrite[field][idx],
-            )
-        }
+			idx := scenario + month * numberOfSeries
 
-        csv.write(&writer, row)
-    }
+			row[scenario] = fmt.aprintf("%f", fieldToWrite[field][idx])
+		}
 
-    return true
+		csv.write(&writer, row)
+	}
+
+	return true
 }
