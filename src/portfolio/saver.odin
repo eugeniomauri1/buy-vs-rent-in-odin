@@ -5,7 +5,7 @@ import "core:encoding/csv"
 import "core:fmt"
 import "core:os"
 
-savePortfolioSimulation :: proc(portf: ^Portfolio, field: string, filename: string) -> bool {
+savePortfolioAsCSV :: proc(portf: ^Portfolio, field: string, filename: string) -> bool {
 
 	fieldToWrite := map[string][]f32 {
 		"netWorth" = portf.netWorth,
@@ -55,4 +55,28 @@ savePortfolioSimulation :: proc(portf: ^Portfolio, field: string, filename: stri
 	}
 
 	return true
+}
+
+import "core:mem"
+
+savePortfolioAsBinary :: proc(values: []f32, filename: string) -> bool {
+
+    file, err := os.create(filename)
+
+    if err != nil {
+        return false
+    }
+
+    defer os.close(file)
+
+    data_ptr := mem.slice_to_bytes(values)
+
+    fmt.println(len(data_ptr))
+
+    _, err_ := os.write(file, data_ptr)
+
+    if err != nil {
+        return false
+    }
+    return true
 }

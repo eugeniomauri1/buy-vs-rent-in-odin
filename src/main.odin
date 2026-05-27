@@ -1,7 +1,6 @@
 package main
 
 import "core:fmt"
-import "core:math"
 import "history_generation"
 import "portfolio"
 
@@ -9,9 +8,9 @@ main :: proc() {
 
 	CCY :: "EUR"
 
-	SALARY :: 3_000
-	SALARY_GROWTH :: 0.05
-	EQUITY_ALLOCATION :: 0.8
+	SALARY :: 3_000 //Monthly salary
+	SALARY_GROWTH :: 0.05 //annual growth
+	EQUITY_ALLOCATION :: 0.6
 
 	HOUSE_PRICE :: 500_000
 	HOUSING_COST :: 100 // Monthly cost for maintaining the owned house
@@ -47,12 +46,10 @@ main :: proc() {
 		&ts,
 	)
 
-	fmt.println("Saving Buy...")
-	is_saved_buy := portfolio.savePortfolioSimulation(&portf_buy, "netWorth", "output/buy.csv")
-	fmt.println("Saving Rent...")
-	is_saved_rent := portfolio.savePortfolioSimulation(&portf_rent, "netWorth", "output/rent.csv")
-
-	fmt.println(is_saved_buy, is_saved_rent)
-
+	fmt.println("Saving Buy...", len(portf_buy.netWorth))
+	is_saved_buy := portfolio.savePortfolioAsBinary(portf_buy.netWorth , "output/buy.bin")
+	fmt.println("Saving Rent...", len(portf_buy.netWorth))
+	is_saved_rent := portfolio.savePortfolioAsBinary(portf_rent.netWorth, "output/rent.bin")
+    fmt.println(is_saved_buy, is_saved_rent)
 
 }
