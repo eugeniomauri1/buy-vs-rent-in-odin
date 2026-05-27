@@ -4,7 +4,7 @@ import "../history_generation"
 import "core:math"
 
 //Simulation of the net worth of a house buyer.
-simulateBuyer :: proc(
+simulateBuy :: proc(
 	housePrice: f32,
 	downPayment: f32,
 	mortgageDurationMonths: int,
@@ -123,7 +123,7 @@ simulateBuyer :: proc(
 }
 
 //Simulation of the net worth of a tenant
-simulateRenter :: proc(
+simulateRent :: proc(
 	rent: f32,
 	salary: f32,
     initialCash: f32,

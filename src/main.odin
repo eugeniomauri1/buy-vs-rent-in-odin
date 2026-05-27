@@ -6,20 +6,35 @@ import "portfolio"
 
 main :: proc() {
 
-    currencies := []string{"EUR", "USD", "GBP"}
+    CCY :: "EUR"
 
+    SALARY :: 3_000
+    SALARY_GROWTH :: 0.05
+    EQUITY_ALLOCATION :: 0.8
 
+    HOUSE_PRICE :: 500_000
+    HOUSING_COST :: 100 // Monthly cost for maintaining the owned house
+    DOWNPAYMENT :: 100_000
+    MORTGAGE_INTEREST :: 3.5
+    MORTGAGE_DURATION_MONTHS :: 240
 
-    for ccy in currencies {
-        ts := history_generation.generateTimeSeries(ccy)
-        fmt.println("Currency:", ccy)
-        fmt.println("Months:", ts.totalMonths)
-        fmt.println("Mean inflation sample:", ts.inflation[0])
-    }
+    RENT :: 1_500
+    INITIAL_CASH :: DOWNPAYMENT
 
-    ts := history_generation.generateTimeSeries("EUR")
-    portf := portfolio.simulateBuyer(0,0,0,0,0,0,0,&ts)
-    fmt.println(portf.numberOfSeries)
+    fmt.println("Creating TimeSeries...")
+    ts := history_generation.generateTimeSeries(CCY)
+
+    fmt.println("Simulating Buy...")
+    portf_buy := portfolio.simulateBuy(HOUSE_PRICE, DOWNPAYMENT, MORTGAGE_DURATION_MONTHS, HOUSING_COST, MORTGAGE_INTEREST, SALARY, SALARY_GROWTH, EQUITY_ALLOCATION, &ts)
+    fmt.println("Simulating Rent...")
+    portf_rent := portfolio.simulateRent(RENT,SALARY,INITIAL_CASH, SALARY_GROWTH,EQUITY_ALLOCATION,&ts)
+
+    fmt.println("Saving Buy...")
+    is_saved_buy := portfolio.savePortfolioSimulation(&portf_buy, "netWorth", "output/buy.csv")
+    fmt.println("Saving Rent...")
+    is_saved_rent := portfolio.savePortfolioSimulation(&portf_rent, "netWorth", "output/rent.csv")
+
+    fmt.println(is_saved_buy, is_saved_rent)
 
 
 

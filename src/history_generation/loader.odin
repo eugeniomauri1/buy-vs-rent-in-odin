@@ -7,14 +7,14 @@ import "core:strconv"
 
 loadHistoricalData :: proc(filename: string) -> ([]HistoricalRow, bool) {
 
-    csv_data, err := os.read_entire_file_from_path(filename, context.allocator)
+    csv_data, err := os.open(filename)
 
     if err != nil {
         fmt.println("Failed to open file:", filename)
         return nil, false
     }
 
-    defer delete(csv_data, context.allocator)
+    defer os.close(csv_data)
 
     reader: csv.Reader
     reader.trim_leading_space = true
@@ -23,7 +23,7 @@ loadHistoricalData :: proc(filename: string) -> ([]HistoricalRow, bool) {
 
     defer csv.reader_destroy(&reader)
 
-    csv.reader_init_with_string(&reader, string(csv_data))
+    csv.reader_init(&reader, os.to_stream(csv_data))
 
     rows := make([dynamic]HistoricalRow)
 
