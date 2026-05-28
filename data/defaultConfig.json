@@ -1,0 +1,17 @@
+{
+		"ccy":  "EUR",
+
+		"salary": 10000, 
+		"salaryGrowth": 0.025, 
+		"equityAllocation": 0.98,
+
+		"housePrice": 750000,
+		"housingCost": 400, 
+		"downPayment": 0,
+		"transactionCost": 0.1, 
+
+		"mortgageInterest": 0.025,
+		"mortgageDurationMonths": 300,
+
+		"rent": 2200
+}
