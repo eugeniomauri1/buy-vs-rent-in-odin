@@ -7,7 +7,7 @@
 
 		"housePrice": 750000,
 		"housingCost": 400, 
-		"downPayment": 0,
+		"downPayment": 100000,
 		"transactionCost": 0.1, 
 
 		"mortgageInterest": 0.025,
