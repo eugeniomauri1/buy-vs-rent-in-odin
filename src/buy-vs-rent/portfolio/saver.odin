@@ -70,9 +70,6 @@ savePortfolioAsBinary :: proc(values: []f32, filename: string) -> bool {
     defer os.close(file)
 
     data_ptr := mem.slice_to_bytes(values)
-
-    fmt.println(len(data_ptr))
-
     _, err_ := os.write(file, data_ptr)
 
     if err != nil {

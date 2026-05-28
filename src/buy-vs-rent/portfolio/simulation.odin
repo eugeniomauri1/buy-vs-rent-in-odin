@@ -43,6 +43,7 @@ simulatePortfolio :: proc(portf: ^Portfolio, ts: ^history_generation.TimeSeries)
 			// Update mortgage duration
 			if portf.mortgageDurationMonths[iold] > 0 {
 				portf.mortgageDurationMonths[inew] = portf.mortgageDurationMonths[iold] - 1
+                portf.mortgagePayment[inew] = portf.mortgagePayment[iold]
 			} else {
 				portf.mortgagePayment[inew] = 0
 			}
