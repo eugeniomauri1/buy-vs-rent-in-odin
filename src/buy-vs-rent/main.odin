@@ -2,23 +2,23 @@ package main
 
 import "core:encoding/json"
 import "core:fmt"
+import "core:io"
 import "core:math"
 import "core:os"
+import "core:text/table"
 import "history_generation"
 import "portfolio"
-import "core:io"
-import "core:text/table"
 
 SimulationConfig :: struct {
 	ccy:                    string,
 	salary:                 f32,
-	salaryGrowth:           f32,
-	equityAllocation:       f32,
+	salaryGrowth:           f32, // annual salary growth
+	equityAllocation:       f32, // percentage of the investable amount allocated to equity (rest goes to bonds)
 	housePrice:             f32,
-	housingCost:            f32,
+	housingCost:            f32, // monthly cost of owning the house (maintenance, property tax, etc.)
 	downPayment:            f32,
-	transactionCost:        f32,
-	mortgageInterest:       f32,
+	transactionCost:        f32, // percentage of the house price paid as transaction cost when buying
+	mortgageInterest:       f32, // annual mortgage interest rate
 	mortgageDurationMonths: int,
 	rent:                   f32,
 }
@@ -145,7 +145,7 @@ main :: proc() {
 		&ts,
 	)
 
-	
+
 	years := []int{1, 5, 10, 15, 20, 30, 50}
 
 	fmt.println("\nMean net worth snapshots (", config.ccy, ")\n")
@@ -161,29 +161,29 @@ main :: proc() {
 		month := year * 12
 		if month < portf_buy.totalMonths {
 
-			buy_slice := portf_buy.netWorth[
-            month * portf_buy.numberOfSeries :
-            (month + 1) * portf_buy.numberOfSeries]
+			buy_slice := portf_buy.netWorth[month *
+			portf_buy.numberOfSeries:(month + 1) *
+			portf_buy.numberOfSeries]
 
-        	rent_slice := portf_rent.netWorth[
-            month * portf_rent.numberOfSeries :
-            (month + 1) * portf_rent.numberOfSeries]
+			rent_slice := portf_rent.netWorth[month *
+			portf_rent.numberOfSeries:(month + 1) *
+			portf_rent.numberOfSeries]
 
-        	buy_mean := mean(buy_slice)
-        	buy_std  := std(buy_slice)
+			buy_mean := mean(buy_slice)
+			buy_std := std(buy_slice)
 
-        	rent_mean := mean(rent_slice)
-        	rent_std  := std(rent_slice)
+			rent_mean := mean(rent_slice)
+			rent_std := std(rent_slice)
 
-			table.row(tbl, table.format(tbl, "%d", year), 
-				table.format(tbl, "%.0f (± %.0f)", buy_mean, buy_std/2), 
-				table.format(tbl, "%.0f (± %.0f)", rent_mean, rent_std/2))
+			table.row(
+				tbl,
+				table.format(tbl, "%d", year),
+				table.format(tbl, "%.0f (± %.0f)", buy_mean, buy_std / 2),
+				table.format(tbl, "%.0f (± %.0f)", rent_mean, rent_std / 2),
+			)
 		}
 	}
 	table.write_plain_table(stdout, tbl)
-
-
-	
 
 
 	fmt.println("\nSaving Binary files for Buyer...")
