@@ -1,12 +1,9 @@
 {
   "name": "Odin Dev Environment",
-
   "build": {
     "dockerfile": "Dockerfile"
   },
-
   "workspaceFolder": "/workspaces/buy-vs-rent-in-odin",
-
   "customizations": {
     "vscode": {
       "extensions": [
@@ -16,7 +13,6 @@
         "ols.server.path": "/opt/ols/ols"
       }
     }
-  
-  }
-
+  },
+  "postCreateCommand": "./webui/setup.sh" 
 }

@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y \
     lld \
     build-essential \
     ca-certificates \
+    curl \
+    unzip \
  && rm -rf /var/lib/apt/lists/*
 
 RUN git clone https://github.com/odin-lang/Odin.git /opt/odin \
