@@ -1,39 +1,133 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Buy vs Rent Simulator</title>
-    <link rel="stylesheet" href="styles.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+    <link rel="stylesheet" href="html/style.css">
 </head>
 
 <body>
 
-<div class="layout">
 
-    <div class="panel">
-        <h3>Parameters</h3>
+    <main class="container-fluid">
+        <h1>Buy vs Rent Simulator</h1>
 
-        <label>House price</label>
-        <input id="housePrice" type="number" value="500000">
+        <p>
+            This is a simple simulator to compare the financial outcomes of buying a home versus renting over a
+            specified period. It takes into account various factors such as home price, mortgage interest rate, property
+            taxes, maintenance costs, rent price, and expected appreciation or depreciation of the property.
+        </p>
 
-        <label>Salary</label>
-        <input id="salary" type="number" value="80000">
+        <p>
+            To use the simulator, simply input your assumptions in the form below and click "Calculate". The results
+            will show you the total cost of buying versus renting over the specified period, as well as the net worth
+            difference between the two options.
+        </p>
 
-        <label>Rent</label>
-        <input id="rent" type="number" value="1500">
+        <!-- Adding general information about the user:
+        - Reference currency
+        - Salary
+        - Expected annual salary growth
+        - Investment strategy (percentage allocated in Equity) -->
+        <div>
+            <h3>General Information</h3>
+            <div class="grid" style="grid-template-columns: 1fr 1.5fr 1fr 1fr;">
+                <!-- Reference currency -->
+                <div>
+                    <label for="ccy">Currency</label>
+                    <select id="ccy" name="currency">
+                        <option value="EUR" selected>EUR</option>
+                        <option value="USD">USD</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">CHF</option>
+                    </select>
+                </div>
+                <!-- Salary -->
+                <div>
+                    <label for="salary">Monthly Salary</label>
+                    <input type="number" id="salary" name="salary" value="10000">
+                </div>
+                <!-- Expected annual salary growth -->
+                <div>
+                    <label for="salaryGrowth">Salary Growth (%)</label>
+                    <input type="number" id="salaryGrowth" name="salaryGrowth" value="2.5" min="0" max="100" step="0.1">
+                </div>
+                <!-- Investment strategy -->
+                <div>
+                    <label for="equityAllocation">Investment Strategy (Equity %)</label>
+                    <input type="number" id="equityAllocation" name="equityAllocation" value="60" min="0" max="100"
+                        step="1">
+                </div>
+            </div>
+        </div>
+        <!-- Adding Housing information:
+        - House Price
+        - Down payment
+        - Monthly Housing Costs (Property taxes, maintenance, insurance)
+        - Transaction costs (real estate agent fees, closing costs)
+        - Mortgage Interest
+        - Mortgage Duration (in months) -->
+        <div>
+            <h3>Housing Information</h3>
+            <div class="grid">
+                <!-- House Price -->
+                <div>
+                    <label for="housePrice">House Price</label>
+                    <input type="number" id="housePrice" name="housePrice" value="750000">
+                </div>
+                <!-- Down payment -->
+                <div>
+                    <label for="downPayment">Down Payment</label>
+                    <input type="number" id="downPayment" name="downPayment" value="100000">
+                </div>
+                <!-- Transaction costs -->
+                <div>
+                    <label for="transactionCost">Transaction Costs (%)</label>
+                    <input type="number" id="transactionCost" name="transactionCost" value="10" min="0" max="100"
+                        step="0.1">
+                </div>
+            </div>
+            <div class="grid">
+                <!-- Monthly Housing Costs -->
+                <div>
+                    <label for="housingCost">Monthly Housing Costs</label>
+                    <input type="number" id="housingCost" name="housingCost" value="600">
+                </div>
+                <!-- Mortgage Interest -->
+                <div>
+                    <label for="mortgageInterest">Mortgage Interest Rate (%)</label>
+                    <input type="number" id="mortgageInterest" name="mortgageInterest" value="3.5" min="0" max="100"
+                        step="0.1">
+                </div>
+                <!-- Mortgage Duration -->
+                <div>
+                    <label for="mortgageDurationMonths">Mortgage Duration (months)</label>
+                    <input type="number" id="mortgageDurationMonths" name="mortgageDurationMonths" value="360">
+                </div>
+            </div>
+            <!-- Monthly Rent-->
+            <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <div>
+                    <label for="rent">Monthly Rent</label>
+                    <input type="number" id="rent" name="rent" value="2200">
+                </div>
+            </div>
+            <p class="grid">
+                <button id="simulatePortfolios">Run Simulation</button>
+                <button id="regenerateScenarios" class="secondary">Regenerate Scenarios</button>
+            </p>
 
-        <button id="generateBtn">Generate scenarios</button>
-        <button id="runBtn">Run simulation</button>
-    </div>
+        </div>
 
-    <div class="panel">
-        <h3>Results</h3>
-        <canvas id="chart"></canvas>
-    </div>
 
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="app.js"></script>
+    </main>
 
 </body>
+
 </html>
