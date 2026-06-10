@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+    <title>Buy vs Rent Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <div class="panel">
+        <h3>Parameters</h3>
+
+        <label>House price</label>
+        <input id="housePrice" type="number" value="500000">
+
+        <label>Salary</label>
+        <input id="salary" type="number" value="80000">
+
+        <label>Rent</label>
+        <input id="rent" type="number" value="1500">
+
+        <button id="generateBtn">Generate scenarios</button>
+        <button id="runBtn">Run simulation</button>
+    </div>
+
+    <div class="panel">
+        <h3>Results</h3>
+        <canvas id="chart"></canvas>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
