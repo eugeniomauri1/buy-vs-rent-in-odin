@@ -8,8 +8,9 @@
     <title>Buy vs Rent Simulator</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-
     <link rel="stylesheet" href="html/style.css">
+
+    <script src="webui.js"></script>
 </head>
 
 <body>
@@ -118,10 +119,21 @@
                     <input type="number" id="rent" name="rent" value="2200">
                 </div>
             </div>
-            <p class="grid">
-                <button id="simulatePortfolios">Run Simulation</button>
-                <button id="regenerateScenarios" class="secondary">Regenerate Scenarios</button>
-            </p>
+            <div class="grid" style="grid-template-columns: 0.8fr 0.15fr 0.1fr;">
+                <div>
+                    <button id="simulatePortfolios" style="width: 100%;">Run
+                        Simulation</button>
+                </div>
+                <div>
+                    <label for="useCacheeScenarios" style="text-align: right;">Use cached scenarios</label>
+
+                </div>
+                <div>
+
+                    <input type="checkbox" id="useCacheeScenarios" name="useCacheeScenarios">
+                </div>
+
+            </div>
 
         </div>
 
