@@ -10,11 +10,17 @@ import buy_vs_rent "src/buy-vs-rent"
 import "src/buy-vs-rent/history_generation"
 import "src/buy-vs-rent/portfolio"
 
-printSimulationConfig :: proc "c" (e: ^ui.Event) {
-    context = runtime.default_context()
 
-    ts := cast(^history_generation.TimeSeries)ui.get_context(e)
-    config := cast(^buy_vs_rent.SimulationConfig)ui.get_context(e)
+TOTAL_MONTHS :: history_generation.TOTAL_BATCHES * history_generation.BATCH_SIZE
+
+simulationData :: struct {
+    ts: ^history_generation.TimeSeries,
+    config: ^buy_vs_rent.SimulationConfig
+}
+
+runSimulation :: proc "c" (e: ^ui.Event) {
+    context = runtime.default_context()
+    simData := cast(^simulationData)ui.get_context(e)
 
     configFetchedJSON , err := ui.get_arg(string,e,0)
     useCachedScenarios , err2 := ui.get_arg(bool,e,1)
@@ -24,45 +30,67 @@ printSimulationConfig :: proc "c" (e: ^ui.Event) {
         return
     }
 
-    old_ccy := config.ccy
+    old_ccy := simData.config.ccy
 
-    err_ := json.unmarshal_string(configFetchedJSON, config)
+    err_ := json.unmarshal_string(configFetchedJSON, simData.config)
     if err_ != nil {
         fmt.println("Error parsing simulation config JSON:", err_)
         return
     }
 
-    if (old_ccy != config.ccy) || (useCachedScenarios == false) || (ts.currency == ""){
-        fmt.println("Currency changed from ", old_ccy, " to ", config.ccy, ". Clearing cached scenarios.")
+    // Check if we need to generate new scenarios
+    if (old_ccy != simData.config.ccy) || (useCachedScenarios == false) || (simData.ts == nil){
+        fmt.println("Generating new scenarios...")
+        newTS := history_generation.generateTimeSeries(simData.config.ccy)
+        if simData.ts == nil {
+            simData.ts = new(history_generation.TimeSeries)
+        }
+        simData.ts^ = newTS
+        fmt.println("New scenarios generated for currency:", simData.config.ccy)
     }
 
-    // print configFetchedJSON for debugging
-    fmt.println("Fetched simulation config JSON:", configFetchedJSON)
+    // Run the simulation
+    fmt.println("Simulate Buyer...")
+    portf_buy := portfolio.simulateBuy(
+		simData.config.housePrice,
+		simData.config.downPayment,
+		simData.config.mortgageDurationMonths,
+		simData.config.housingCost,
+		simData.config.mortgageInterest,
+		simData.config.salary,
+		simData.config.salaryGrowth,
+		simData.config.equityAllocation,
+		simData.ts,
+	)
+
+    initialCash := simData.config.downPayment + simData.config.housePrice * simData.config.transactionCost
+    fmt.println("Simulate Renter...")
+    portf_rent := portfolio.simulateRent(
+		simData.config.rent,
+		simData.config.salary,
+		initialCash,
+		simData.config.salaryGrowth,
+		simData.config.equityAllocation,
+		simData.ts,
+    )
+    fmt.println("Simulation completed. Sending results back to frontend (TBD)...")
+
 
 }
-
-test_press_button :: proc "c" (e: ^ui.Event) {
-    context = runtime.default_context()
-    fmt.println("Button Pressed!")
-}
-
 
 main :: proc() {
     my_window : c.size_t = ui.new_window()
     defer ui.clean()
 
-    ts := new(history_generation.TimeSeries)
-    defer free(ts)
-    fmt.println("TimeSeries allocated at: ", ts)
-    config := new(buy_vs_rent.SimulationConfig)
-    defer free(config)
+    simData := new(simulationData)
+    defer free(simData)
+
 
     ui.set_root_folder(my_window, "html/")
 
 
-    ui.bind(my_window, "printSimulationConfig", printSimulationConfig)
-    ui.set_context(my_window, "printSimulationConfig", ts)
-    ui.set_context(my_window, "printSimulationConfig", config)
+    ui.bind(my_window, "runSimulation", runSimulation)
+    ui.set_context(my_window, "runSimulation", simData)
 
     ui.show(my_window, "index.html")
 

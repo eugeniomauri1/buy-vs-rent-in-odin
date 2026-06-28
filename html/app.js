@@ -27,7 +27,7 @@ document.getElementById("simulatePortfolios").addEventListener("click", () => {
     const { config, useCachedScenarios } = getSimulationConfig();
 
     webui.call(
-        "printSimulationConfig",
+        "runSimulation",
         JSON.stringify(config),
         useCachedScenarios
     );
